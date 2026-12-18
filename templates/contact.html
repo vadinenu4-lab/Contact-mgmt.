@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contacts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Contact App</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/groups">Groups</a>
+    <a href="/contacts">Contacts</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="main">
+
+    <h1>Manage Contacts</h1>
+
+    <form method="POST">
+
+        <input type="text" name="name" placeholder="Enter Name" required>
+        <input type="email" name="email" placeholder="Enter Email">
+        <input type="text" name="phone" placeholder="Enter Phone">
+        <input type="text" name="address" placeholder="Enter Address">
+
+        <select name="group_id">
+            <option value="">Select Group</option>
+
+            {% for g in groups %}
+                <option value="{{ g.id }}">{{ g.name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Add Contact</button>
+
+    </form>
+
+    <h2>Contact List</h2>
+
+    {% for c in data %}
+
+    <div class="card">
+        <h3>{{ c.name }}</h3>
+        <p>{{ c.email }}</p>
+        <p>{{ c.phone }}</p>
+        <p>{{ c.address }}</p>
+        <p>
+        {% for g in groups %}
+            {% if g.id == c.group_id %}
+                {{ g.name }}
+            {% endif %}
+        {% endfor %}
+        </p>
+        <a href="/edit_contact/{{ c.id }}">Edit</a>
+
+        <form method="POST" action="/delete_contact/{{ c.id }}">
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

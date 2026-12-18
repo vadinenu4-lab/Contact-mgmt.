@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>CONTACT MANAGEMENT</h1>
+    <span>Welcome {{ session['username'] }}</span>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</header>
+
+<div class="main">
+
+    <!-- GROUPS -->
+    <div class="groups">
+
+        <h2>Groups</h2>
+
+        <button type="button" class="add" onclick="openPopup('groupPopup')">➕</button>
+
+        <button type="button" class="edit" onclick="editGroup()">✏️</button>
+
+        <form method="POST" action="/manage" style="display:inline;">
+
+            <input type="hidden" name="action" value="delete_groups">
+
+            <button type="submit" class="delete"
+                    onclick="return confirm('Delete selected groups?')">🗑️</button>
+
+            {% for g in groups %}
+            <div class="item">
+
+                <input type="checkbox"
+                       name="group_ids"
+                       value="{{ g.id }}"
+                       data-name="{{ g.name }}"
+                       class="group-check"
+                       onchange="filterGroup(this)"
+                       {% if selected_group_id == g.id %}checked{% endif %}>
+
+                {{ g.name }}
+
+            </div>
+            {% endfor %}
+
+        </form>
+
+    </div>
+
+
+    <!-- CONTACTS -->
+    <div class="contacts">
+
+        <h2>Contacts</h2>
+
+        <button type="button" class="add" onclick="openPopup('contactPopup')">➕</button>
+
+        <button type="button" class="edit" onclick="editContact()">✏️</button>
+
+        <form method="POST" action="/manage" style="display:inline;">
+
+            <input type="hidden" name="action" value="delete_contacts">
+
+            <button type="submit" class="delete"
+                    onclick="return confirm('Delete selected contacts?')">🗑️</button>
+
+            {% for c in contacts %}
+            <div class="item">
+
+                <input type="checkbox"
+                       name="contact_ids"
+                       value="{{ c.id }}"
+                       data-name="{{ c.name }}"
+                       data-email="{{ c.email }}"
+                       data-phone="{{ c.phone }}"
+                       data-address="{{ c.address }}"
+                       data-group="{{ c.group_id or '' }}"
+                       class="contact-check">
+
+                {{ c.name }} | {{ c.email }} | {{ c.phone }} | {{ c.address }} | {{ c.group_id or '' }}
+
+            </div>
+            {% endfor %}
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ADD GROUP POPUP -->
+<div class="popup" id="groupPopup">
+
+    <div class="popup-box">
+
+        <h2>Add Group</h2>
+
+        <form method="POST" action="/manage">
+
+            <input type="hidden" name="action" value="add_group">
+
+            <input type="text" name="name"
+                   placeholder="Group Name" required>
+
+            <button class="add">Save</button>
+            <button type="button" onclick="closePopup('groupPopup')">Cancel</button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- EDIT GROUP POPUP -->
+<div class="popup" id="editGroupPopup">
+
+    <div class="popup-box">
+
+        <h2>Edit Group</h2>
+
+        <form method="POST" action="/manage">
+
+            <input type="hidden" name="action" value="edit_group">
+            <input type="hidden" name="id" id="groupId">
+
+            <input type="text" name="name" id="groupName" required>
+
+            <button class="edit">Update</button>
+            <button type="button" onclick="closePopup('editGroupPopup')">Cancel</button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- ADD CONTACT POPUP -->
+<div class="popup" id="contactPopup">
+
+    <div class="popup-box">
+
+        <h2>Add Contact</h2>
+
+        <form method="POST" action="/manage">
+
+            <input type="hidden" name="action" value="add_contact">
+
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="text" name="phone" placeholder="Phone" required>
+            <input type="text" name="address" placeholder="Address" required>
+
+            <select name="group_id">
+                <option value="">Select Group</option>
+
+                {% for g in groups %}
+                <option value="{{ g.id }}">{{ g.name }}</option>
+                {% endfor %}
+
+            </select>
+
+            <button class="add">Save</button>
+            <button type="button" onclick="closePopup('contactPopup')">Cancel</button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- EDIT CONTACT POPUP -->
+<div class="popup" id="editContactPopup">
+
+    <div class="popup-box">
+
+        <h2>Edit Contact</h2>
+
+        <form method="POST" action="/manage">
+
+            <input type="hidden" name="action" value="edit_contact">
+            <input type="hidden" name="id" id="contactId">
+
+            <input type="text" name="name" id="contactName" required>
+            <input type="email" name="email" id="contactEmail" required>
+            <input type="text" name="phone" id="contactPhone" required>
+            <input type="text" name="address" id="contactAddress" required>
+
+            <select name="group_id" id="contactGroup">
+
+                <option value="">Select Group</option>
+
+                {% for g in groups %}
+                <option value="{{ g.id }}">{{ g.name }}</option>
+                {% endfor %}
+
+            </select>
+
+            <button class="edit">Update</button>
+            <button type="button" onclick="closePopup('editContactPopup')">Cancel</button>
+
+        </form>
+
+    </div>
+</div>
+
+
+<script>
+
+// OPEN POPUP
+function openPopup(id) {
+    document.getElementById(id).style.display = "flex";
+}
+
+
+// CLOSE POPUP
+function closePopup(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+
+// GROUP FILTER
+function filterGroup(box) {
+
+    let groupId = "";
+
+    if (box.checked) {
+        groupId = box.value;
+    }
+
+    window.location.href =
+        "{{ url_for('dashboard') }}?selected_group_id=" + groupId;
+}
+
+
+// EDIT GROUP
+function editGroup() {
+
+    let selected = document.querySelectorAll('.group-check:checked');
+
+    if (selected.length !== 1) {
+        alert("Please select one group");
+        return;
+    }
+
+    document.getElementById('groupId').value = selected[0].value;
+    document.getElementById('groupName').value = selected[0].dataset.name;
+
+    openPopup('editGroupPopup');
+}
+
+
+// EDIT CONTACT
+function editContact() {
+
+    let selected = document.querySelectorAll('.contact-check:checked');
+
+    if (selected.length !== 1) {
+        alert("Please select one contact");
+        return;
+    }
+
+    let c = selected[0];
+
+    document.getElementById('contactId').value = c.value;
+    document.getElementById('contactName').value = c.dataset.name;
+    document.getElementById('contactEmail').value = c.dataset.email;
+    document.getElementById('contactPhone').value = c.dataset.phone;
+    document.getElementById('contactAddress').value = c.dataset.address;
+    document.getElementById('contactGroup').value = c.dataset.group;
+
+    openPopup('editContactPopup');
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-container">
+    <h1 style="text-align: center;">CONTACT MANAGEMENT</h1>
+
+    <h3>Login</h3>
+
+    <form method="POST">
+        <input type="email" name="email" placeholder="Enter Email" required><br>
+
+        <input type="password" name="password" placeholder="Enter Password" required><br>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Create Account? <a href="/">Register</a></p>
+</div>
+
+</body>
+</html>

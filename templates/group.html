@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Groups</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Contact App</h2>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/groups">Groups</a>
+    <a href="/contacts">Contacts</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="main">
+    <h1>Manage Groups</h1>
+
+    <form method="POST">
+        <input type="text" name="name" placeholder="Enter Group Name" required>
+        <button type="submit">Add Group</button>
+    </form>
+
+    <h2>Group List</h2>
+
+    {% for g in data %}
+    <div class="card">
+        <h3>{{ g.name }}</h3>
+        <a href="/edit_group/{{ g.id }}">Edit</a>
+        <form method="POST" action="/delete_group/{{ g.id }}">
+             <button type="submit">Delete</button>
+        </form>
+    </div>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
